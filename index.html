@@ -116,11 +116,11 @@
      Reveal-on-scroll utility
      ------------------------------------------------------------ */
   .reveal{
-    opacity:0;
-    transform:translateY(24px);
+    opacity:1;
+    transform:none;
     transition:opacity .7s var(--ease), transform .7s var(--ease);
   }
-  .reveal.is-visible{ opacity:1; transform:translateY(0); }
+  .reveal.is-visible{ opacity:1; transform:none; }
 
   /* ============================================================
      NAVIGATION
@@ -1465,15 +1465,19 @@
      SCROLL-REVEAL ANIMATIONS (IntersectionObserver)
      ============================================================ */
   const revealEls = document.querySelectorAll('.reveal');
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting){
-        entry.target.classList.add('is-visible');
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.12 });
-  revealEls.forEach(el => observer.observe(el));
+  if ('IntersectionObserver' in window) {
+    document.documentElement.classList.add('js-reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting){
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.01, rootMargin: '0px 0px 80px 0px' });
+    revealEls.forEach(el => observer.observe(el));
+    setTimeout(() => revealEls.forEach(el => el.classList.add('is-visible')), 2500);
+  }
 
   /* ============================================================
      CONTACT FORM — opens the visitor's email app, prefilled
